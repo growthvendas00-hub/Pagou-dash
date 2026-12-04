@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import metrics from './api/metrics.js'
+import session from './api/session.js'
 
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -12,6 +13,7 @@ const files = new Map([
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname
   if (path === '/api/metrics') return metrics(req, res)
+  if (path === '/api/session') return session(req, res)
   const file = files.get(path)
   if (!file) { res.writeHead(404).end(); return }
   try {

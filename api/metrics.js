@@ -1,6 +1,5 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { validSession } from '../lib/session.js'
 
-const hash = value => createHash('sha256').update(value).digest()
 const count = (row, key) => Number(row.actions?.find(action => action.action_type === key)?.value || 0)
 const dateValue = (value) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN
@@ -19,11 +18,7 @@ export default async function metrics(req, res) {
   if (req.method !== 'GET') return send(405, { error: 'Método indisponível.' })
   const { DASHBOARD_PASSWORD: password, META_ACCESS_TOKEN: token } = process.env
   if (!password || password.length < 16) return send(503, { error: 'Configure a senha de acesso na Vercel (mínimo de 16 caracteres).' })
-  const header = req.headers.authorization ?? ''
-  const credentials = header.startsWith('Basic ') ? Buffer.from(header.slice(6), 'base64').toString() : ''
-  if (!timingSafeEqual(hash(credentials), hash('pagou:' + password))) {
-    return send(401, { error: 'Usuário ou senha inválidos.' })
-  }
+  if (!validSession(req.headers, password)) return send(401, { error: 'Sua sessão expirou. Entre novamente.' })
   if (!token) return send(503, { error: 'A credencial de leitura da Meta ainda precisa ser configurada na Vercel.' })
 
   const query = new URL(req.url, 'http://localhost').searchParams

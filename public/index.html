@@ -29,8 +29,11 @@
       <h2 id="login-title">Acesso à dashboard</h2>
       <p>Entre com a senha do painel da Pagou.ai.</p>
       <form id="login-form">
-        <label>Senha <input type="password" id="password" autocomplete="current-password" required></label>
-        <button>Entrar</button>
+        <div class="login-fields">
+          <label>Senha <input type="password" id="password" autocomplete="current-password" required></label>
+          <button id="login-submit">Entrar</button>
+        </div>
+        <label class="remember"><input type="checkbox" id="remember" checked> Manter conectado neste navegador por 30 dias</label>
       </form>
     </section>
     <p id="notice" role="status" aria-live="polite"></p>

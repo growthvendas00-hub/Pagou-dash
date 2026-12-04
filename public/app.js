@@ -6,7 +6,6 @@ const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', ye
 const format = (value, formatter = number) => value == null ? '—' : formatter.format(value)
 const ratio = (a, b, formatter) => format(b ? a / b : null, formatter)
 const dateLabel = value => value.slice(8, 10) + '/' + value.slice(5, 7)
-let auth = ''
 let report
 let controller
 let tableRows = []
@@ -246,8 +245,14 @@ async function load(refresh = false) {
   async function read(key) {
     const cached = views.get(key)
     if (cached && Date.now() - cached.at < 60000) return cached.result
-    const response = await fetch('/api/metrics?' + key, { headers: { Authorization: auth }, signal: request.signal })
+    const response = await fetch('/api/metrics?' + key, { signal: request.signal })
     const result = await response.json()
+    if (response.status === 401) {
+      views.clear()
+      el('dashboard').hidden = true
+      el('logout').hidden = true
+      el('login').hidden = false
+    }
     if (!response.ok) throw new Error(result.error || 'Falha ao consultar a Meta.')
     views.set(key, { at: Date.now(), result })
     return result
@@ -283,14 +288,36 @@ async function load(refresh = false) {
   }
 }
 
-el('login-form').addEventListener('submit', event => {
+el('login-form').addEventListener('submit', async event => {
   event.preventDefault()
   const bytes = new TextEncoder().encode('pagou:' + el('password').value)
-  auth = 'Basic ' + btoa(String.fromCharCode(...bytes))
+  const authorization = 'Basic ' + btoa(String.fromCharCode(...bytes))
+  const remember = el('remember').checked ? '1' : '0'
   el('password').value = ''
-  load()
+  el('login-submit').disabled = true
+  el('notice').textContent = 'Entrando…'
+  try {
+    const response = await fetch('/api/session?remember=' + remember, { method: 'POST', headers: { Authorization: authorization } })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error)
+    await load(true)
+  } catch (error) {
+    el('notice').textContent = error.message || 'Falha ao entrar.'
+  } finally {
+    el('login-submit').disabled = false
+  }
 })
-el('logout').addEventListener('click', () => location.reload())
+el('logout').addEventListener('click', async () => {
+  el('logout').disabled = true
+  try {
+    const response = await fetch('/api/session', { method: 'DELETE' })
+    if (!response.ok) throw new Error()
+    location.reload()
+  } catch {
+    el('notice').textContent = 'Não foi possível encerrar a sessão. Tente novamente.'
+    el('logout').disabled = false
+  }
+})
 el('filters').addEventListener('submit', event => { event.preventDefault(); page = 0; load(true) })
 el('date-toggle').addEventListener('click', () => {
   const toggle = el('date-toggle')
@@ -326,3 +353,6 @@ for (const [id, direction] of [['prev', -1], ['next', 1]]) {
 }
 preset()
 renderNavigation()
+fetch('/api/session').then(response => {
+  if (response.ok && !el('login-submit').disabled) return load()
+}).catch(() => {})
