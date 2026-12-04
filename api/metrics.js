@@ -30,9 +30,16 @@ export default async function metrics(req, res) {
   const since = query.get('since')
   const until = query.get('until')
   const level = query.get('level') || 'campaign'
+  const campaignId = query.get('campaign')
+  const adsetId = query.get('adset')
+  const tableOnly = query.get('view') === 'table'
   const span = dateValue(until) - dateValue(since)
   if (!Number.isFinite(span) || span < 0 || span > 89 * 86400000 || !['campaign', 'adset', 'ad'].includes(level)) {
     return send(400, { error: 'Selecione um intervalo válido de até 90 dias.' })
+  }
+  if ([campaignId, adsetId].some(id => id !== null && !/^\d{1,30}$/.test(id)) ||
+      (campaignId && level === 'campaign') || (adsetId && (level !== 'ad' || !campaignId))) {
+    return send(400, { error: 'Seleção de campanha ou conjunto inválida.' })
   }
   const account = process.env.META_AD_ACCOUNT_ID || 'act_469119669260858'
   const version = process.env.META_GRAPH_VERSION || 'v26.0'
@@ -74,6 +81,10 @@ export default async function metrics(req, res) {
   const baseFields = 'spend,reach,impressions,inline_link_clicks,actions'
   const fields = ['campaign', ...(level !== 'campaign' ? ['adset'] : []), ...(level === 'ad' ? ['ad'] : [])]
     .flatMap(type => [type + '_id', type + '_name']).join(',')
+  const entityFilter = [
+    ...(campaignId ? [{ field: 'campaign.id', operator: 'IN', value: [campaignId] }] : []),
+    ...(adsetId ? [{ field: 'adset.id', operator: 'IN', value: [adsetId] }] : [])
+  ]
 
   function normalize(row) {
     return {
@@ -88,17 +99,19 @@ export default async function metrics(req, res) {
 
   try {
     const [items, timeline, totals, campaigns, sets, entities, campaignDelivery] = await Promise.all([
-      graph('insights', { ...filters, level, fields: fields + ',' + baseFields }),
-      graph('insights', { ...filters, level: 'account', time_increment: '1', fields: 'date_start,' + baseFields }),
-      graph('insights', { ...filters, level: 'account', fields: baseFields }),
+      graph('insights', { ...filters, level, fields: fields + ',' + baseFields, ...(entityFilter.length ? { filtering: JSON.stringify(entityFilter) } : {}) }),
+      tableOnly ? [] : graph('insights', { ...filters, level: 'account', time_increment: '1', fields: 'date_start,' + baseFields }),
+      tableOnly ? [] : graph('insights', { ...filters, level: 'account', fields: baseFields }),
       graph('campaigns', { fields: 'id,name,objective,effective_status,daily_budget' }),
-      graph('adsets', { fields: 'id,name,campaign_id,effective_status,daily_budget' }),
+      level === 'campaign' && tableOnly ? [] : graph('adsets', { fields: 'id,name,campaign_id,effective_status,daily_budget,optimization_goal' }),
       level === 'ad' ? graph('ads', { fields: 'id,name,campaign_id,adset_id,effective_status' }) : [],
-      level === 'campaign' ? [] : graph('insights', { ...filters, level: 'campaign', fields: 'campaign_id,spend,actions' })
+      level === 'campaign' || tableOnly ? [] : graph('insights', { ...filters, level: 'campaign', fields: 'campaign_id,spend,actions' })
     ])
     const chosen = { campaign: campaigns, adset: sets, ad: entities }[level]
     const index = new Map(chosen.map(row => [row.id, row]))
     const campaignIndex = new Map(campaigns.map(row => [row.id, row]))
+    const setIndex = new Map(sets.map(row => [row.id, row]))
+    const inScope = row => (!campaignId || row.campaign_id === campaignId) && (!adsetId || row.adset_id === adsetId)
     const leadCampaigns = (level === 'campaign' ? items : campaignDelivery).filter(row =>
       campaignIndex.get(row.campaign_id)?.objective === 'OUTCOME_LEADS')
     const leadSpend = leadCampaigns.reduce((sum, row) => sum + Number(row.spend || 0), 0)
@@ -110,19 +123,26 @@ export default async function metrics(req, res) {
 
     const delivered = new Set(items.map(row => row[level + '_id']))
     const rows = [
-      ...items,
-      ...chosen.filter(row => row.effective_status === 'ACTIVE' && !delivered.has(row.id))
-        .map(row => ({ [level + '_id']: row.id, [level + '_name']: row.name, campaign_id: row.campaign_id }))
+      ...items.filter(inScope),
+      ...chosen.filter(row => inScope(row) && (row.effective_status === 'ACTIVE' || campaignId) && !delivered.has(row.id))
+        .map(row => ({ [level + '_id']: row.id, [level + '_name']: row.name, campaign_id: row.campaign_id, adset_id: row.adset_id }))
     ].map(row => {
       const id = row[level + '_id']
+      const current = index.get(id)
       return {
         id,
         name: row[level + '_name'],
-        campaign: row.campaign_name || campaignIndex.get(row.campaign_id)?.name || '',
-        status: index.get(id)?.effective_status || '',
+        campaignId: row.campaign_id,
+        adsetId: row.adset_id,
+        campaign: level === 'campaign' ? '' : row.campaign_name || campaignIndex.get(row.campaign_id)?.name || '',
+        adset: row.adset_name || setIndex.get(row.adset_id)?.name || '',
+        status: current?.effective_status || '',
+        dailyBudget: current?.daily_budget ? Number(current.daily_budget) / 100 : null,
+        goal: current?.optimization_goal || current?.objective || null,
         ...normalize(row)
       }
     })
+    if (tableOnly) return send(200, { rows })
     return send(200, {
       rows, timeline: timeline.map(row => ({ date: row.date_start, ...normalize(row) })),
       total: normalize(totals[0] || {}), leadSpend, leadCount, dailyBudget, active: active.length,

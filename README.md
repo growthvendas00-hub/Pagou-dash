@@ -2,6 +2,8 @@
 
 Dashboard interna, em português, com métricas agregadas do Meta Ads e consultas somente de leitura. Usa por padrão a conta Pagou.ai - 2 (GUI).
 
+No explorador, clique no nome de uma campanha ou conjunto para abrir seus detalhes e acessar os itens abaixo dele. As abas também permitem listar todos os conjuntos ou anúncios. O caminho acima das abas indica o filtro de hierarquia aplicado. O resumo e o gráfico diário continuam no nível da conta.
+
 ## Configuração na Vercel
 
 - Projeto ligado ao repositório Pagou-dash. Preset Other e saída em `public`, definidos em `vercel.json`.

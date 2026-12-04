@@ -13,12 +13,11 @@
 <body>
   <header class="bar">
     <div class="brand"><img src="/pagou.png" alt="" width="34" height="34"><strong>pagou.ai</strong><span>Performance</span></div>
-    <span class="badge"><i></i> Somente leitura</span>
+    <div class="header-actions"><span class="badge"><i></i> Somente leitura</span><button id="logout" class="secondary" hidden>Sair</button></div>
   </header>
   <main>
     <div class="intro">
-      <div><p class="eyebrow">META ADS / PAGOU.AI</p><h1>Painel de tráfego</h1><p>Acompanhe o investimento e os resultados das campanhas.</p></div>
-      <button id="logout" class="secondary" hidden>Sair</button>
+      <div><p class="eyebrow">META ADS</p><h1>Painel de tráfego</h1><p>Pagou.ai - 2 (GUI)</p></div>
     </div>
     <section id="login" class="panel login" aria-labelledby="login-title">
       <h2 id="login-title">Acesso à dashboard</h2>
@@ -30,6 +29,7 @@
     </section>
     <p id="notice" role="status" aria-live="polite"></p>
     <div id="dashboard" hidden>
+      <nav class="section-nav" aria-label="Seções do painel"><a href="#overview">Visão geral</a><a href="#explorer">Explorar anúncios</a></nav>
       <form id="filters" class="toolbar">
         <label>Período<select id="preset"><option value="7">Últimos 7 dias</option><option value="14">Últimos 14 dias</option><option value="30">Últimos 30 dias</option><option value="custom">Personalizado</option></select></label>
         <label>De<input type="date" id="since" required></label>
@@ -37,27 +37,41 @@
         <button>Atualizar</button>
         <small id="updated"></small>
       </form>
-      <section class="stats" id="stats" aria-label="Resumo do período"></section>
+      <section class="stats" id="overview" aria-label="Resumo do período"></section>
       <section class="panel trend">
         <div class="section-title"><div><h2>Evolução diária</h2><p>Resultados atribuídos pela Meta.</p></div>
           <label class="chart-select">Métrica<select id="metric"><option value="leads">Leads</option><option value="spend">Investimento</option><option value="clicks">Cliques</option></select></label>
         </div>
         <div id="chart" class="chart"></div>
       </section>
-      <section class="panel performance">
-        <div class="section-title"><div><h2>Desempenho</h2><p>Status exibido na última consulta à Meta.</p></div>
-          <label>Nível<select id="level"><option value="campaign">Campanhas</option><option value="adset">Conjuntos</option><option value="ad">Anúncios</option></select></label>
+      <section id="explorer" class="panel performance">
+        <div class="section-title"><div><h2>Explorador de anúncios</h2><p>Abra um item para ver os detalhes ou navegar para o próximo nível.</p></div></div>
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Caminho selecionado"></nav>
+        <div id="levels" class="levels" role="group" aria-label="Nível do relatório">
+          <button type="button" data-level="campaign" aria-pressed="true">Campanhas</button>
+          <button type="button" data-level="adset" aria-pressed="false">Conjuntos</button>
+          <button type="button" data-level="ad" aria-pressed="false">Anúncios</button>
         </div>
         <div class="table-filters">
           <label>Busca<input id="search" type="search" placeholder="Nome ou ID"></label>
           <label>Status<select id="status"><option value="">Todos</option><option value="ACTIVE">Ativos</option><option value="PAUSED">Pausados</option></select></label>
+          <label>Ordenar por<select id="sort"><option value="spend">Maior gasto</option><option value="leads">Mais leads</option><option value="cpl">Menor CPL</option><option value="complete">Mais cadastros</option><option value="name">Nome</option></select></label>
+          <span id="row-count" role="status"></span>
         </div>
         <div class="table-scroll" tabindex="0" aria-label="Tabela de desempenho">
           <table><thead><tr><th>Nome</th><th>Status</th><th>Gasto</th><th>Alcance</th><th>Impressões</th><th>Cliques</th><th>CPC</th><th>CTR</th><th>Leads</th><th>CPL</th><th>Cadastros</th></tr></thead><tbody id="rows"></tbody></table>
         </div>
+        <div class="pagination"><button type="button" id="prev" class="secondary">Anterior</button><small id="page-index"></small><button type="button" id="next" class="secondary">Próxima</button></div>
       </section>
       <footer>Valores em BRL · Fuso de São Paulo · Atribuição da conta Meta por data de impressão. Cadastros usam a conversão personalizada da Pagou. MQL e ativação dependem do CRM.</footer>
     </div>
   </main>
+  <dialog id="detail" class="drawer" aria-labelledby="detail-title">
+    <div class="drawer-top"><span id="detail-type" class="eyebrow"></span><form method="dialog"><button class="secondary" aria-label="Fechar detalhes">Fechar</button></form></div>
+    <h2 id="detail-title"></h2>
+    <p id="detail-context"></p>
+    <dl id="detail-stats"></dl>
+    <button type="button" id="drill">Abrir</button>
+  </dialog>
 </body>
 </html>
