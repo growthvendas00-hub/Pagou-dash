@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#101311">
   <title>Pagou.ai | Painel de tráfego</title>
@@ -11,6 +11,12 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-explorer" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="10" width="6" height="5" rx="1"/><rect x="15" y="17" width="6" height="5" rx="1"/><path d="M6 8v11h9M6 12h9"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="8" cy="6" r="2" fill="#121713"/><circle cx="15" cy="12" r="2" fill="#121713"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  </svg>
   <header class="bar">
     <div class="brand"><img src="/pagou.png" alt="" width="34" height="34"><strong>pagou.ai</strong><span>Performance</span></div>
     <div class="header-actions"><span class="badge"><i></i> Somente leitura</span><button id="logout" class="secondary" hidden>Sair</button></div>
@@ -29,12 +35,18 @@
     </section>
     <p id="notice" role="status" aria-live="polite"></p>
     <div id="dashboard" hidden>
-      <nav class="section-nav" aria-label="Seções do painel"><a href="#overview">Visão geral</a><a href="#explorer">Explorar anúncios</a></nav>
+      <nav class="section-nav" aria-label="Seções do painel">
+        <a href="#overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"></use></svg>Visão geral</a>
+        <a href="#explorer"><svg class="icon" aria-hidden="true"><use href="#i-explorer"></use></svg>Explorar anúncios</a>
+      </nav>
       <form id="filters" class="toolbar">
         <label>Período<select id="preset"><option value="7">Últimos 7 dias</option><option value="14">Últimos 14 dias</option><option value="30">Últimos 30 dias</option><option value="custom">Personalizado</option></select></label>
-        <label>De<input type="date" id="since" required></label>
-        <label>Até<input type="date" id="until" required></label>
-        <button>Atualizar</button>
+        <button type="button" class="secondary date-toggle" id="date-toggle" aria-controls="dates" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>Datas</button>
+        <div class="dates" id="dates">
+          <label>De<input type="date" id="since" required></label>
+          <label>Até<input type="date" id="until" required></label>
+        </div>
+        <button class="refresh">Atualizar</button>
         <small id="updated"></small>
       </form>
       <section class="stats" id="overview" aria-label="Resumo do período"></section>
@@ -43,6 +55,7 @@
           <label class="chart-select">Métrica<select id="metric"><option value="leads">Leads</option><option value="spend">Investimento</option><option value="clicks">Cliques</option></select></label>
         </div>
         <div id="chart" class="chart"></div>
+        <p id="chart-value" class="chart-value" aria-live="polite"></p>
       </section>
       <section id="explorer" class="panel performance">
         <div class="section-title"><div><h2>Explorador de anúncios</h2><p>Abra um item para ver os detalhes ou navegar para o próximo nível.</p></div></div>
@@ -61,6 +74,7 @@
         <div class="table-scroll" tabindex="0" aria-label="Tabela de desempenho">
           <table><thead><tr><th>Nome</th><th>Status</th><th>Gasto</th><th>Alcance</th><th>Impressões</th><th>Cliques</th><th>CPC</th><th>CTR</th><th>Leads</th><th>CPL</th><th>Cadastros</th></tr></thead><tbody id="rows"></tbody></table>
         </div>
+        <ul id="mobile-rows" class="mobile-rows" aria-label="Resultados do explorador"></ul>
         <div class="pagination"><button type="button" id="prev" class="secondary">Anterior</button><small id="page-index"></small><button type="button" id="next" class="secondary">Próxima</button></div>
       </section>
       <footer>Valores em BRL · Fuso de São Paulo · Atribuição da conta Meta por data de impressão. Cadastros usam a conversão personalizada da Pagou. MQL e ativação dependem do CRM.</footer>
