@@ -1,0 +1,6 @@
+{
+  "name": "pagou-dash",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node --env-file-if-exists=.env.local dev.mjs", "check": "node --check api/metrics.js && node --check public/app.js" }
+}

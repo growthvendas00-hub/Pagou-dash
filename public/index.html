@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101311">
+  <title>Pagou.ai | Painel de tráfego</title>
+  <link rel="icon" href="/pagou.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="/pagou.png" alt="" width="34" height="34"><strong>pagou.ai</strong><span>Performance</span></div>
+    <span class="badge"><i></i> Somente leitura</span>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">META ADS / PAGOU.AI</p><h1>Painel de tráfego</h1><p>Acompanhe o investimento e os resultados das campanhas.</p></div>
+      <button id="logout" class="secondary" hidden>Sair</button>
+    </div>
+    <section id="login" class="panel login" aria-labelledby="login-title">
+      <h2 id="login-title">Acesso à dashboard</h2>
+      <p>Entre com a senha do painel da Pagou.ai.</p>
+      <form id="login-form">
+        <label>Senha <input type="password" id="password" autocomplete="current-password" required></label>
+        <button>Entrar</button>
+      </form>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <div id="dashboard" hidden>
+      <form id="filters" class="toolbar">
+        <label>Período<select id="preset"><option value="7">Últimos 7 dias</option><option value="14">Últimos 14 dias</option><option value="30">Últimos 30 dias</option><option value="custom">Personalizado</option></select></label>
+        <label>De<input type="date" id="since" required></label>
+        <label>Até<input type="date" id="until" required></label>
+        <button>Atualizar</button>
+        <small id="updated"></small>
+      </form>
+      <section class="stats" id="stats" aria-label="Resumo do período"></section>
+      <section class="panel trend">
+        <div class="section-title"><div><h2>Evolução diária</h2><p>Resultados atribuídos pela Meta.</p></div>
+          <label class="chart-select">Métrica<select id="metric"><option value="leads">Leads</option><option value="spend">Investimento</option><option value="clicks">Cliques</option></select></label>
+        </div>
+        <div id="chart" class="chart"></div>
+      </section>
+      <section class="panel performance">
+        <div class="section-title"><div><h2>Desempenho</h2><p>Status exibido na última consulta à Meta.</p></div>
+          <label>Nível<select id="level"><option value="campaign">Campanhas</option><option value="adset">Conjuntos</option><option value="ad">Anúncios</option></select></label>
+        </div>
+        <div class="table-filters">
+          <label>Busca<input id="search" type="search" placeholder="Nome ou ID"></label>
+          <label>Status<select id="status"><option value="">Todos</option><option value="ACTIVE">Ativos</option><option value="PAUSED">Pausados</option></select></label>
+        </div>
+        <div class="table-scroll" tabindex="0" aria-label="Tabela de desempenho">
+          <table><thead><tr><th>Nome</th><th>Status</th><th>Gasto</th><th>Alcance</th><th>Impressões</th><th>Cliques</th><th>CPC</th><th>CTR</th><th>Leads</th><th>CPL</th><th>Cadastros</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+      </section>
+      <footer>Valores em BRL · Fuso de São Paulo · Atribuição da conta Meta por data de impressão. Cadastros usam a conversão personalizada da Pagou. MQL e ativação dependem do CRM.</footer>
+    </div>
+  </main>
+</body>
+</html>

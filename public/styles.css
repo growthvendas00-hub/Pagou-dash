@@ -1,0 +1,67 @@
+:root{color-scheme:dark;--bg:#0b0e0c;--panel:#121713;--ink:#eff5ef;--muted:#a0afa4;--line:#28322a;--green:#a6f96a;--deep:#203121;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1280px)/2))}
+.brand,.badge{display:flex;align-items:center;gap:10px}
+.brand img{border-radius:9px}
+.brand strong{font-size:21px;letter-spacing:-.07em}
+.brand span{border-left:1px solid var(--line);padding-left:12px;color:var(--muted);font-size:13px}
+.badge,.state{font-size:12px;padding:5px 9px;border:1px solid var(--line);border-radius:20px;white-space:nowrap}
+.badge i{height:7px;width:7px;border-radius:50%;background:var(--green)}
+main{max-width:1328px;margin:auto;padding:36px 24px}
+.intro,.section-title,.toolbar,.table-filters{display:flex;justify-content:space-between;align-items:end;gap:16px}
+.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--green);font-weight:700}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.065em;line-height:1.08;margin:8px 0 10px}
+h2{font-size:20px;letter-spacing:-.035em}
+p,footer,small{color:var(--muted)}
+p{line-height:1.55}
+label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;min-height:42px;padding:8px 12px;background:#171d18;color:var(--ink)}
+button{background:var(--green);color:#102010;font-weight:750;border-color:transparent;cursor:pointer}
+button:hover{background:#c0ff94}
+.secondary{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.secondary:hover{background:var(--deep)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.login{margin-top:28px;max-width:470px}
+.login p,.section-title p{font-size:13px;margin-top:5px}
+.login form{display:flex;align-items:end;gap:10px;margin-top:16px}
+.login label{min-width:0;flex:1}
+#notice:not(:empty){margin:16px 0;color:var(--green)}
+.toolbar{justify-content:start;flex-wrap:wrap;margin:25px 0 16px}
+.toolbar small{margin-left:auto;align-self:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);gap:1px}
+.stat{min-width:0;display:grid;gap:7px;background:var(--panel);padding:17px}
+.stat span{color:var(--muted);font-size:13px}
+.stat strong{font-size:clamp(21px,3vw,34px);letter-spacing:-.055em;overflow-wrap:anywhere}
+.stat small{font-size:12px}
+.emphasis strong{color:var(--green)}
+.trend,.performance{margin-top:18px}
+.chart{display:flex;align-items:end;gap:8px;overflow:auto;padding-top:16px}
+.day{flex:1;min-width:34px;text-align:center}
+.day small{font-size:10px}
+.track{height:143px;display:flex;align-items:end;justify-content:center;background:repeating-linear-gradient(to top,transparent 0 34px,var(--line) 35px 36px)}
+.fill{width:60%;max-width:45px;border-radius:4px 4px 0 0;background:var(--green)}
+.table-filters{justify-content:start;margin:16px 0 10px;flex-wrap:wrap}
+.table-scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;color:var(--ink);font-size:13px}
+th,td{padding:11px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{font-size:11px;color:var(--muted)}
+th:first-child,td:first-child{min-width:235px;text-align:left;white-space:normal}
+tr th small{display:block;margin-top:4px;font-weight:400}
+.state.active{color:var(--green);background:var(--deep)}
+footer{margin-top:20px;font-size:12px;line-height:1.6}
+@media(max-width:650px){
+ .bar{height:58px;padding:0 14px}
+ .brand span{display:none}
+ main{padding:24px 14px}
+ .section-title,.intro{align-items:start}
+ .panel{padding:14px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:12px}
+ .toolbar,.table-filters{gap:8px}
+ input,select,button{font-size:14px}
+ .toolbar small{width:100%;margin:0}
+}
